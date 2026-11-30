@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#160b22">
+  <title>Sudoku by Mey</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="lueur lueur-haut"></div>
+  <div class="lueur lueur-bas"></div>
+  <main class="contenu">
+    <header class="barre-haute">
+      <a class="logo" href="#" aria-label="Sudoku, accueil">
+        <span class="dessin-logo" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+      </a>
+    </header>
+    <section class="introduction" aria-labelledby="titre-page">
+      <h1 id="titre-page">Sudoku <span>by <span id="nom-mey">Mey</span></span></h1>
+    </section>
+    <section class="zone-jeu" aria-label="Jeu de sudoku">
+      <div class="carte-grille">
+        <div class="entete-grille">
+          <div class="liste-difficultes" aria-label="Difficultés disponibles">
+            <span class="niveau-difficulte niveau-verrouille">Très facile <span class="cadenas" aria-label="Indisponible">🔒</span></span>
+            <span class="niveau-difficulte niveau-actuel" aria-label="Facile, difficulté actuelle">Facile</span>
+            <span class="niveau-difficulte niveau-verrouille">Normal <span class="cadenas" aria-label="Indisponible">🔒</span></span>
+            <span class="niveau-difficulte niveau-verrouille">Difficile <span class="cadenas" aria-label="Indisponible">🔒</span></span>
+            <span class="niveau-difficulte niveau-verrouille">Expert <span class="cadenas" aria-label="Indisponible">🔒</span></span>
+            <span class="niveau-difficulte niveau-verrouille">Professionnel <span class="cadenas" aria-label="Indisponible">🔒</span></span>
+          </div>
+        </div>
+        <div id="grille" class="grille-sudoku" role="grid" aria-label="Grille de sudoku"></div>
+        <div class="pave-chiffres" aria-label="Choisir un chiffre">
+          <button class="bouton-chiffre" data-chiffre="1" aria-label="Chiffre 1">1</button>
+          <button class="bouton-chiffre" data-chiffre="2" aria-label="Chiffre 2">2</button>
+          <button class="bouton-chiffre" data-chiffre="3" aria-label="Chiffre 3">3</button>
+          <button class="bouton-chiffre" data-chiffre="4" aria-label="Chiffre 4">4</button>
+          <button class="bouton-chiffre" data-chiffre="5" aria-label="Chiffre 5">5</button>
+          <button class="bouton-chiffre" data-chiffre="6" aria-label="Chiffre 6">6</button>
+          <button class="bouton-chiffre" data-chiffre="7" aria-label="Chiffre 7">7</button>
+          <button class="bouton-chiffre" data-chiffre="8" aria-label="Chiffre 8">8</button>
+          <button class="bouton-chiffre" data-chiffre="9" aria-label="Chiffre 9">9</button>
+        </div>
+        <div class="pied-grille">
+          <span class="aide-clavier"><kbd>1–9</kbd> pour écrire <span class="separateur-clavier">·</span> <kbd>⌫</kbd> pour effacer</span>
+        </div>
+        <div id="message-pause" class="message-pause" role="status" hidden>
+          <strong>Partie en pause</strong>
+          <span>Appuie sur Reprendre pour continuer.</span>
+        </div>
+      </div>
+      <aside class="colonne-laterale" aria-label="Informations et actions">
+        <div class="carte-statistiques">
+          <div class="titre-carte">TA SESSION</div>
+          <div class="ligne-stat ligne-temps">
+            <div class="icone-stat icone-temps" aria-hidden="true">◷</div>
+            <div><div class="nom-stat">Temps écoulé :</div><div id="temps" class="valeur-stat">00:00</div></div>
+            <button id="bouton-pause" class="bouton-pause" type="button" aria-label="Mettre le timer en pause" title="Mettre le timer en pause" aria-pressed="false">
+              <span id="icone-pause" aria-hidden="true">||</span>
+            </button>
+          </div>
+          <div class="separateur-stat"></div>
+          <div class="ligne-stat">
+            <div class="icone-stat icone-erreur" aria-hidden="true">♡</div>
+            <div>
+              <div id="libelle-erreurs" class="nom-stat">Petites erreurs</div>
+              <div class="valeur-stat"><span id="erreurs">0</span></div>
+            </div>
+          </div>
+          <div class="controle-vies">
+            <button id="bouton-vies" class="bouton-vies" type="button" aria-pressed="false">Activer les vies</button>
+            <p class="texte-vies">Changer cette option réinitialisera la grille. En mode facile, tu as 5 vies.</p>
+          </div>
+          <div class="fond-progression"><div id="barre-progression" class="remplissage-progression"></div></div>
+          <div id="texte-progression" class="texte-progression">À toi de jouer, chaque case compte.</div>
+        </div>
+        <div class="carte-actions">
+          <div class="titre-carte">Aide :</div>
+          <button id="indice" class="bouton-action" type="button">
+            <span class="icone-action" aria-hidden="true">✦</span>
+            <span class="texte-action"><strong>Un petit indice</strong><small id="texte-indices">3 indices restants</small></span>
+            <span class="fleche-action" aria-hidden="true">›</span>
+          </button>
+          <button id="bouton-notes" class="bouton-action bouton-notes-action" type="button" aria-pressed="false">
+            <span class="icone-action" aria-hidden="true">✎</span>
+            <span class="texte-action"><strong>Notes</strong><small>Ajouter des notes</small></span>
+            <span class="fleche-action" aria-hidden="true">›</span>
+          </button>
+          <button id="bouton-nouvelle-grille" class="bouton-nouvelle-grille" type="button">
+            <span aria-hidden="true">↻</span> Nouvelle grille
+          </button>
+        </div>
+        <div class="carte-conseil">
+          <span class="guillemet" aria-hidden="true">“</span>
+          <p id="texte-citation"></p>
+          <span id="auteur-citation" class="auteur-conseil"></span>
+        </div>
+      </aside>
+    </section>
+    <footer><br><br></footer>
+  </main>
+  <div id="message" class="message" role="status" aria-live="polite"></div>
+  <div id="fenetre-resultat" class="fond-fenetre" hidden>
+    <section class="fenetre-resultat" role="dialog" aria-modal="true" aria-labelledby="titre-resultat">
+      <div class="icone-resultat" aria-hidden="true">✦</div>
+      <div id="message-resultat" class="petit-titre">BIEN JOUÉ</div>
+      <h2 id="titre-resultat">Tu l'as fait !</h2>
+      <p id="texte-resultat">La grille est complète. Prends une petite seconde pour savourer.</p>
+      <div class="temps-resultat">Temps : <strong id="temps-final">00:00</strong></div>
+      <button id="rejouer" class="bouton-nouvelle-grille" type="button">Une autre grille</button>
+    </section>
+  </div>
+</body>
+</html>
