@@ -3,6 +3,7 @@ let solution = [];
 let startingGrid = [];
 const grille = document.querySelector("#grille");
 const temps = document.querySelector("#temps");
+const saisieMobile = document.querySelector("#saisie-mobile");
 const texteErreurs = document.querySelector("#erreurs");
 const libelleErreurs = document.querySelector("#libelle-erreurs");
 const boutonVies = document.querySelector("#bouton-vies");
@@ -66,7 +67,8 @@ const citations = [
   { texte: "Le silence éternel de ces espaces infinis m'effraie.", auteur: "Blaise Pascal" },
   { texte: "L'enfer, c'est les autres.", auteur: "Jean-Paul Sartre" },
   { texte: "Nous sommes faits de la même matière que les rêves.", auteur: "William Shakespeare" },
-  { texte: "On ne peut rien gagner sans perdre, même le Paradis exige la mort.", auteur: "Albert Einstein" }
+  { texte: "On ne peut rien gagner sans perdre, même le Paradis exige la mort.", auteur: "Albert Einstein" },
+  { texte: "Avec une bonne logique, on peut changer le numérique.", auteur: "Mey" }
 ];
 function afficherCitation() {
   const indexCitation = Math.floor(Math.random() * citations.length);
@@ -204,9 +206,15 @@ function afficherGrille() {
         afficherNotes(caseElement, notesCases[row][column]);
       }
       caseElement.addEventListener("click", function () {
+        const positionCase = caseElement.getBoundingClientRect();
         ligneChoisie = row;
         colonneChoisie = column;
         afficherGrille();
+        if (window.matchMedia("(pointer: coarse)").matches && !casesBloquees[row][column] && !partieTerminee && !jeuEnPause) {
+          saisieMobile.style.left = positionCase.left + positionCase.width / 2 - 16 + "px";
+          saisieMobile.style.top = positionCase.top + positionCase.height / 2 - 16 + "px";
+          saisieMobile.focus();
+        }
       });
       grille.appendChild(caseElement);
     }
@@ -244,7 +252,6 @@ function actualiserBoutonsChiffres() {
       || jeuEnPause
       || ligneChoisie === -1
       || casesBloquees[ligneChoisie][colonneChoisie]
-      || grilleJoueur[ligneChoisie][colonneChoisie] !== 0
       || nombreChiffres === 9;
   }
 }
@@ -320,9 +327,7 @@ function entrerChiffre(number) {
   } else {
     grilleJoueur[ligneChoisie][colonneChoisie] = number;
     notesCases[ligneChoisie][colonneChoisie] = "";
-    if (number === solution[ligneChoisie][colonneChoisie]) {
-      casesBloquees[ligneChoisie][colonneChoisie] = true;
-    } else {
+    if (number !== solution[ligneChoisie][colonneChoisie]) {
       erreurs++;
       actualiserErreurs();
       afficherMessage("Ce chiffre ne semble pas être le bon. Tu peux le corriger.");
@@ -472,12 +477,20 @@ boutonVies.addEventListener("click", function () {
   afficherMessage(viesActivees ? "Vies activées. La grille a été réinitialisée." : "Vies désactivées. La grille a été réinitialisée.");
 });
 document.addEventListener("keydown", function (event) {
-  if (event.key >= "1" && event.key <= "9") {
+  if (event.target !== saisieMobile && event.key >= "1" && event.key <= "9") {
     entrerChiffre(Number(event.key));
   }
   if (event.key === "Backspace" || event.key === "Delete") {
     effacerChiffreChoisi();
   }
 });
+saisieMobile.addEventListener("input", function () {
+  const texteSaisi = saisieMobile.value;
+  saisieMobile.value = "";
+  if (/^[1-9]$/.test(texteSaisi)) {
+    entrerChiffre(Number(texteSaisi));
+  }
+});
+
 setInterval(actualiserChronometre, 1000);
 nouvellePartie();
