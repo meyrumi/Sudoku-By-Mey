@@ -210,7 +210,8 @@ function afficherGrille() {
         ligneChoisie = row;
         colonneChoisie = column;
         afficherGrille();
-        if (window.matchMedia("(pointer: coarse)").matches && !casesBloquees[row][column] && !partieTerminee && !jeuEnPause) {
+        const clavierTactile = window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(max-width: 760px)").matches;
+        if (clavierTactile && !casesBloquees[row][column] && !partieTerminee && !jeuEnPause) {
           saisieMobile.style.left = positionCase.left + positionCase.width / 2 - 16 + "px";
           saisieMobile.style.top = positionCase.top + positionCase.height / 2 - 16 + "px";
           saisieMobile.focus();
@@ -489,6 +490,9 @@ saisieMobile.addEventListener("input", function () {
   saisieMobile.value = "";
   if (/^[1-9]$/.test(texteSaisi)) {
     entrerChiffre(Number(texteSaisi));
+  }
+  if (!partieTerminee && !jeuEnPause && (window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(max-width: 760px)").matches)) {
+    saisieMobile.focus();
   }
 });
 
