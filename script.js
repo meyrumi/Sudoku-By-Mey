@@ -7,8 +7,11 @@ const saisieMobile = document.querySelector("#saisie-mobile");
 const texteErreurs = document.querySelector("#erreurs");
 const libelleErreurs = document.querySelector("#libelle-erreurs");
 const boutonVies = document.querySelector("#bouton-vies");
+const texteVies = document.querySelector("#texte-vies");
 const boutonIndice = document.querySelector("#indice");
 const texteIndices = document.querySelector("#texte-indices");
+const motSudoku = document.querySelector("#mot-sudoku");
+const messageSudoku = document.querySelector("#message-sudoku");
 const nomMey = document.querySelector("#nom-mey");
 const texteCitation = document.querySelector("#texte-citation");
 const auteurCitation = document.querySelector("#auteur-citation");
@@ -31,11 +34,15 @@ let notesCases = [];
 let ligneChoisie = -1;
 let colonneChoisie = -1;
 let erreurs = 0;
+let difficulte = "facile";
 let viesActivees = false;
 let indicesUtilises = 0;
 let clicsNomMey = 0;
+let clicsSudoku = 0;
 let indicesIllimites = false;
 const MAX_INDICES = 3;
+const MAX_ERREURS = 3;
+const MAX_VIES = 5;
 let secondesJouees = 0;
 let modeNotes = false;
 let jeuEnPause = false;
@@ -98,15 +105,15 @@ function creerSolution() {
   }
   return grid;
 }
-// changer melangerListe(positions); pour que la grille soit différente à chaque fois
 function creerGrilleDepart(answer) {
   const grid = copierGrille(answer);
   const positions = [];
+  const casesDonnees = difficulte === "difficile" ? 30 : 50;
   for (let position = 0; position < 81; position++) {
     positions.push(position);
   }
   melangerListe(positions);
-  for (let index = 0; index < 31; index++) {
+  for (let index = 0; index < 81 - casesDonnees; index++) {
     const position = positions[index];
     const row = Math.floor(position / 9);
     const column = position % 9;
@@ -288,9 +295,12 @@ function afficherMessage(message) {
   }, 2400);
 }
 function actualiserErreurs() {
-  if (viesActivees) {
+  if (difficulte === "difficile" && viesActivees) {
+    libelleErreurs.textContent = "Erreurs restantes";
+    texteErreurs.textContent = MAX_ERREURS - erreurs;
+  } else if (viesActivees) {
     libelleErreurs.textContent = "Vies restantes";
-    texteErreurs.textContent = 5 - erreurs;
+    texteErreurs.textContent = MAX_VIES - erreurs;
   } else {
     libelleErreurs.textContent = "Erreurs :";
     texteErreurs.textContent = erreurs;
@@ -300,7 +310,9 @@ function afficherDefaite() {
   partieTerminee = true;
   messageResultat.textContent = "PARTIE PERDUE";
   titreResultat.textContent = "Tu as perdu !";
-  texteResultat.textContent = "Tu as utilisé tes 5 vies. Lance une nouvelle grille pour rejouer.";
+  texteResultat.textContent = difficulte === "difficile"
+    ? "Tu as fait 3 erreurs. Lance une nouvelle grille pour rejouer."
+    : "Tu as utilisé tes 5 vies. Lance une nouvelle grille pour rejouer.";
   tempsFinal.textContent = temps.textContent;
   fenetreResultat.hidden = false;
   actualiserBoutonPause();
@@ -335,7 +347,8 @@ function entrerChiffre(number) {
     }
   }
   afficherGrille();
-  if (viesActivees && erreurs === 5) {
+  if (viesActivees && ((difficulte === "difficile" && erreurs >= MAX_ERREURS)
+    || (difficulte === "facile" && erreurs >= MAX_VIES))) {
     afficherDefaite();
     return;
   }
@@ -431,6 +444,32 @@ function actualiserChronometre() {
   }
   temps.textContent = texteMinutes + ":" + texteSecondes;
 }
+function changerDifficulte(nouvelleDifficulte) {
+  if (nouvelleDifficulte !== "facile" && nouvelleDifficulte !== "difficile") {
+    return;
+  }
+  if (nouvelleDifficulte === difficulte) {
+    return;
+  }
+  difficulte = nouvelleDifficulte;
+  viesActivees = difficulte === "difficile";
+  boutonVies.hidden = false;
+  boutonVies.textContent = viesActivees ? "Désactiver les vies" : "Activer les vies";
+  boutonVies.setAttribute("aria-pressed", viesActivees);
+  texteVies.textContent = difficulte === "difficile"
+    ? "Changer cette option réinitialisera la grille. En mode difficile, 3 erreurs maximum avec les vies activées."
+    : "Changer cette option réinitialisera la grille. En mode facile, tu as 50 chiffres de départ et 5 vies si activées.";
+  const boutonsDifficulte = document.querySelectorAll(".niveau-disponible");
+  for (let index = 0; index < boutonsDifficulte.length; index++) {
+    const bouton = boutonsDifficulte[index];
+    const estActif = bouton.dataset.mode === difficulte;
+    bouton.classList.toggle("niveau-actuel", estActif);
+    bouton.setAttribute("aria-pressed", estActif);
+    const nomDifficulte = bouton.dataset.mode === "facile" ? "Facile" : "Difficile";
+    bouton.setAttribute("aria-label", estActif ? nomDifficulte + ", difficulté actuelle" : "Choisir la difficulté " + nomDifficulte);
+  }
+  nouvellePartie();
+}
 const boutonsChiffres = document.querySelectorAll(".bouton-chiffre");
 for (let index = 0; index < boutonsChiffres.length; index++) {
   boutonsChiffres[index].addEventListener("click", function () {
@@ -441,6 +480,13 @@ for (let index = 0; index < boutonsChiffres.length; index++) {
 document.querySelector("#bouton-nouvelle-grille").addEventListener("click", nouvellePartie);
 document.querySelector("#rejouer").addEventListener("click", nouvellePartie);
 document.querySelector("#indice").addEventListener("click", donnerIndice);
+const boutonsDifficulte = document.querySelectorAll(".niveau-disponible");
+for (let index = 0; index < boutonsDifficulte.length; index++) {
+  const bouton = boutonsDifficulte[index];
+  bouton.addEventListener("click", function () {
+    changerDifficulte(bouton.dataset.mode);
+  });
+}
 boutonPause.addEventListener("click", function () {
   if (partieTerminee) {
     return;
@@ -456,6 +502,12 @@ nomMey.addEventListener("click", function () {
   if (clicsNomMey === 15) {
     indicesIllimites = true;
     actualiserBoutonIndice();
+  }
+});
+motSudoku.addEventListener("click", function () {
+  clicsSudoku++;
+  if (clicsSudoku === 20) {
+    messageSudoku.hidden = false;
   }
 });
 boutonNotes.addEventListener("click", function () {

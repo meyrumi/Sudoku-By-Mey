@@ -102,6 +102,10 @@ h1 {
   line-height: 1.13;
 }
 h1 span { color: var(--purple); }
+.mot-sudoku { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.mot-sudoku:focus-visible { border-radius: 4px; outline: 2px solid var(--cyan); outline-offset: 4px; }
+.message-sudoku { margin: 0 0 9px; color: var(--cyan); font-size: 15px; font-weight: 700; }
+.message-sudoku[hidden] { display: none; }
 .zone-jeu {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -129,11 +133,14 @@ h1 span { color: var(--purple); }
   border-radius: 20px;
   background: rgba(123, 44, 191, 0.22);
   color: var(--muted);
+  font-family: inherit;
   font-size: 10px;
   font-weight: 700;
   white-space: nowrap;
 }
 .niveau-actuel { border-color: var(--cyan); background: rgba(95, 227, 255, 0.14); color: var(--pink-light); }
+.niveau-disponible { cursor: pointer; transition: border-color 120ms ease, background 120ms ease, color 120ms ease; }
+.niveau-disponible:hover:not(.niveau-actuel) { border-color: var(--cyan); color: var(--pink-light); }
 .niveau-verrouille { opacity: 0.7; }
 .cadenas { font-size: 9px; }
 .grille-sudoku {
