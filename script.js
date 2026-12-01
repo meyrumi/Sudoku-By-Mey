@@ -41,8 +41,16 @@ let clicsNomMey = 0;
 let clicsSudoku = 0;
 let indicesIllimites = false;
 const MAX_INDICES = 3;
-const MAX_ERREURS = 3;
 const MAX_VIES = 5;
+const MAX_VIES_DIFFICILE = 3;
+const casesParDifficulte = {
+  "tres-facile": 50,
+  facile: 45,
+  normal: 38,
+  difficile: 32,
+  expert: 27,
+  professionnel: 22
+};
 let secondesJouees = 0;
 let modeNotes = false;
 let jeuEnPause = false;
@@ -108,7 +116,7 @@ function creerSolution() {
 function creerGrilleDepart(answer) {
   const grid = copierGrille(answer);
   const positions = [];
-  const casesDonnees = difficulte === "difficile" ? 30 : 50;
+  const casesDonnees = casesParDifficulte[difficulte];
   for (let position = 0; position < 81; position++) {
     positions.push(position);
   }
@@ -165,7 +173,7 @@ function nouvellePartie() {
   afficherGrille();
 }
 function actualiserBoutonIndice() {
-  const indicesRestants = Math.max(0, MAX_INDICES - indicesUtilises);
+  const indicesRestants = Math.max(0, nombreIndicesMax() - indicesUtilises);
   if (indicesRestants === 0) {
     texteIndices.textContent = "Aucun indice restant";
   } else if (indicesRestants === 1) {
@@ -174,6 +182,21 @@ function actualiserBoutonIndice() {
     texteIndices.textContent = indicesRestants + " indices restants";
   }
   boutonIndice.disabled = partieTerminee || jeuEnPause || (!indicesIllimites && indicesRestants === 0);
+}
+function nombreIndicesMax() {
+  if (difficulte === "expert") {
+    return 2;
+  }
+  if (difficulte === "professionnel") {
+    return 1;
+  }
+  return MAX_INDICES;
+}
+function nombreViesMax() {
+  if (difficulte === "difficile" || difficulte === "expert" || difficulte === "professionnel") {
+    return MAX_VIES_DIFFICILE;
+  }
+  return MAX_VIES;
 }
 function actualiserBoutonPause() {
   boutonPause.setAttribute("aria-pressed", jeuEnPause);
@@ -295,12 +318,9 @@ function afficherMessage(message) {
   }, 2400);
 }
 function actualiserErreurs() {
-  if (difficulte === "difficile" && viesActivees) {
-    libelleErreurs.textContent = "Erreurs restantes";
-    texteErreurs.textContent = MAX_ERREURS - erreurs;
-  } else if (viesActivees) {
+  if (viesActivees) {
     libelleErreurs.textContent = "Vies restantes";
-    texteErreurs.textContent = MAX_VIES - erreurs;
+    texteErreurs.textContent = nombreViesMax() - erreurs;
   } else {
     libelleErreurs.textContent = "Erreurs :";
     texteErreurs.textContent = erreurs;
@@ -310,9 +330,7 @@ function afficherDefaite() {
   partieTerminee = true;
   messageResultat.textContent = "PARTIE PERDUE";
   titreResultat.textContent = "Tu as perdu !";
-  texteResultat.textContent = difficulte === "difficile"
-    ? "Tu as fait 3 erreurs. Lance une nouvelle grille pour rejouer."
-    : "Tu as utilisé tes 5 vies. Lance une nouvelle grille pour rejouer.";
+  texteResultat.textContent = "Tu as utilisé tes " + nombreViesMax() + " vies. Lance une nouvelle grille pour rejouer.";
   tempsFinal.textContent = temps.textContent;
   fenetreResultat.hidden = false;
   actualiserBoutonPause();
@@ -347,8 +365,7 @@ function entrerChiffre(number) {
     }
   }
   afficherGrille();
-  if (viesActivees && ((difficulte === "difficile" && erreurs >= MAX_ERREURS)
-    || (difficulte === "facile" && erreurs >= MAX_VIES))) {
+  if (viesActivees && erreurs >= nombreViesMax()) {
     afficherDefaite();
     return;
   }
@@ -399,7 +416,7 @@ function verifierGrille() {
   actualiserBoutonPause();
 }
 function donnerIndice() {
-  if (partieTerminee || jeuEnPause || (!indicesIllimites && indicesUtilises >= MAX_INDICES)) {
+  if (partieTerminee || jeuEnPause || (!indicesIllimites && indicesUtilises >= nombreIndicesMax())) {
     return;
   }
   const casesVides = [];
@@ -445,28 +462,33 @@ function actualiserChronometre() {
   temps.textContent = texteMinutes + ":" + texteSecondes;
 }
 function changerDifficulte(nouvelleDifficulte) {
-  if (nouvelleDifficulte !== "facile" && nouvelleDifficulte !== "difficile") {
+  const difficultesDisponibles = ["tres-facile", "facile", "normal", "difficile", "expert", "professionnel"];
+  if (!difficultesDisponibles.includes(nouvelleDifficulte)) {
     return;
   }
   if (nouvelleDifficulte === difficulte) {
     return;
   }
   difficulte = nouvelleDifficulte;
-  viesActivees = difficulte === "difficile";
+  viesActivees = difficulte === "difficile" || difficulte === "expert" || difficulte === "professionnel";
   boutonVies.hidden = false;
   boutonVies.textContent = viesActivees ? "Désactiver les vies" : "Activer les vies";
   boutonVies.setAttribute("aria-pressed", viesActivees);
-  texteVies.textContent = difficulte === "difficile"
-    ? "Changer cette option réinitialisera la grille. En mode difficile, 3 erreurs maximum avec les vies activées."
-    : "Changer cette option réinitialisera la grille. En mode facile, tu as 50 chiffres de départ et 5 vies si activées.";
+  const nomDifficulte = difficulte === "tres-facile" ? "Très facile" : difficulte.charAt(0).toUpperCase() + difficulte.slice(1);
+  let descriptionVies = "5 vies si activées.";
+  if (difficulte === "difficile" || difficulte === "expert" || difficulte === "professionnel") {
+    descriptionVies = "3 vies maximum si activées.";
+  }
+  texteVies.textContent = "Changer cette option réinitialisera la grille. En mode " + nomDifficulte
+    + ", tu as " + casesParDifficulte[difficulte] + " chiffres de départ et " + descriptionVies;
   const boutonsDifficulte = document.querySelectorAll(".niveau-disponible");
   for (let index = 0; index < boutonsDifficulte.length; index++) {
     const bouton = boutonsDifficulte[index];
     const estActif = bouton.dataset.mode === difficulte;
     bouton.classList.toggle("niveau-actuel", estActif);
     bouton.setAttribute("aria-pressed", estActif);
-    const nomDifficulte = bouton.dataset.mode === "facile" ? "Facile" : "Difficile";
-    bouton.setAttribute("aria-label", estActif ? nomDifficulte + ", difficulté actuelle" : "Choisir la difficulté " + nomDifficulte);
+    const nomBouton = bouton.textContent.trim();
+    bouton.setAttribute("aria-label", estActif ? nomBouton + ", difficulté actuelle" : "Choisir la difficulté " + nomBouton);
   }
   nouvellePartie();
 }
@@ -502,12 +524,6 @@ nomMey.addEventListener("click", function () {
   if (clicsNomMey === 15) {
     indicesIllimites = true;
     actualiserBoutonIndice();
-  }
-});
-motSudoku.addEventListener("click", function () {
-  clicsSudoku++;
-  if (clicsSudoku === 20) {
-    messageSudoku.hidden = false;
   }
 });
 boutonNotes.addEventListener("click", function () {

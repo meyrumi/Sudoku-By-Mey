@@ -20,19 +20,18 @@
       </a>
     </header>
     <section class="introduction" aria-labelledby="titre-page">
-      <h1 id="titre-page"><button id="mot-sudoku" class="mot-sudoku" type="button">Sudoku</button> <span>by <span id="nom-mey">Mey</span></span></h1>
-      <p id="message-sudoku" class="message-sudoku" role="status" hidden>Je t'aime p'tit coeur, bon courage &lt;3</p>
+      <h1 id="titre-page"><button id="mot-sudoku" class="mot-sudoku" type="button">Sudoku</button> <span>by <span id="nom-mey">Mey</span></span></h1><p id="message-sudoku" class="message-sudoku" role="status" hidden>Je t'aime p'tit coeur, bon courage &lt;3</p>
     </section>
     <section class="zone-jeu" aria-label="Jeu de sudoku">
       <div class="carte-grille">
         <div class="entete-grille">
           <div class="liste-difficultes" aria-label="Difficultés disponibles">
-            <span class="niveau-difficulte niveau-verrouille">Très facile <span class="cadenas" aria-label="Indisponible">🔒</span></span>
+            <button class="niveau-difficulte niveau-disponible" type="button" data-mode="tres-facile" aria-label="Choisir la difficulté Très facile" aria-pressed="false">Très facile</button>
             <button class="niveau-difficulte niveau-disponible niveau-actuel" type="button" data-mode="facile" aria-label="Facile, difficulté actuelle" aria-pressed="true">Facile</button>
-            <span class="niveau-difficulte niveau-verrouille">Normal <span class="cadenas" aria-label="Indisponible">🔒</span></span>
-            <button class="niveau-difficulte niveau-disponible" type="button" data-mode="difficile" aria-label="Difficile" aria-pressed="false">Difficile</button>
-            <span class="niveau-difficulte niveau-verrouille">Expert <span class="cadenas" aria-label="Indisponible">🔒</span></span>
-            <span class="niveau-difficulte niveau-verrouille">Professionnel <span class="cadenas" aria-label="Indisponible">🔒</span></span>
+            <button class="niveau-difficulte niveau-disponible" type="button" data-mode="normal" aria-label="Choisir la difficulté Normal" aria-pressed="false">Normal</button>
+            <button class="niveau-difficulte niveau-disponible" type="button" data-mode="difficile" aria-label="Choisir la difficulté Difficile" aria-pressed="false">Difficile</button>
+            <button class="niveau-difficulte niveau-disponible" type="button" data-mode="expert" aria-label="Choisir la difficulté Expert" aria-pressed="false">Expert</button>
+            <button class="niveau-difficulte niveau-disponible" type="button" data-mode="professionnel" aria-label="Choisir la difficulté Professionnel" aria-pressed="false">Professionnel</button>
           </div>
         </div>
         <div id="grille" class="grille-sudoku" role="grid" aria-label="Grille de sudoku"></div>
@@ -75,7 +74,7 @@
           </div>
           <div class="controle-vies">
             <button id="bouton-vies" class="bouton-vies" type="button" aria-pressed="false">Activer les vies</button>
-            <p id="texte-vies" class="texte-vies">Changer cette option réinitialisera la grille. En mode facile, tu as 50 chiffres de départ et 5 vies si activées.</p>
+            <p id="texte-vies" class="texte-vies">Changer cette option réinitialisera la grille. En mode facile, tu as 60 chiffres de départ et 5 vies si activées.</p>
           </div>
           <div class="fond-progression"><div id="barre-progression" class="remplissage-progression"></div></div>
           <div id="texte-progression" class="texte-progression">À toi de jouer, chaque case compte.</div>
